@@ -1,74 +1,98 @@
-A Machine Learning-based web application that predicts whether a telecom customer is likely to leave a service provider.
+# Customer Churn Prediction System
 
+A Machine Learning-based web application that predicts whether a telecom customer is likely to leave their service provider.
 
+**Live Application:** [Try Customer Churn Prediction](https://customer-churn-prediction-vvryntzvpjzbmwqqmdspac.streamlit.app/)
 
-This project uses customer information and service details to predict customer churn. It also provides churn probability, retention probability, customer risk assessment, and retention recommendations.
+**GitHub Repository:** [Customer-Churn-Prediction](https://github.com/suprajagubba/Customer-Churn-Prediction)
 
+---
 
+## Project Overview
 
-- Customer churn prediction using Machine Learning
-- Customer probability analysis
-- Low, Medium, and High risk assessment
-- Personalized customer retention recommendations
-- Interactive business insights dashboard
-- Customer churn data visualizations
-- Downloadable CSV prediction reports
+Customer churn is a major challenge for telecommunications companies. Identifying customers who are likely to leave helps businesses take proactive steps to improve customer retention.
 
+This project uses customer demographic information, account details, and service usage information to predict customer churn using Machine Learning.
 
+The application provides churn probability, retention probability, customer risk assessment, and recommended retention actions through an interactive Streamlit dashboard.
 
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Streamlit
-- Matplotlib
-- Seaborn
-- Joblib
+## Key Features
 
-The application uses a trained Random Forest classification model with preprocessing integrated into a Scikit-learn Pipeline.
+- Customer churn prediction using Machine Learning.
+- Churn and retention probability analysis.
+- Low, Medium, and High customer risk assessment.
+- Customer retention recommendations.
+- Interactive business insights dashboard.
+- Exploratory Data Analysis (EDA) visualizations.
+- Feature importance analysis.
+- Downloadable CSV prediction reports.
 
+## Technology Stack
 
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Data Analysis | Pandas, NumPy |
+| Machine Learning | Scikit-learn |
+| Model | Random Forest Classifier |
+| Web Framework | Streamlit |
+| Data Visualization | Matplotlib, Seaborn |
+| Model Persistence | Joblib |
 
-Telco Customer Churn dataset containing 7,043 customer records and 21 columns.
+## Dataset
 
+The project uses the **Telco Customer Churn Dataset**, containing:
 
+- 7,043 customer records.
+- 21 columns.
+- Customer demographic information.
+- Account and billing details.
+- Telecom service information.
+- Customer churn status.
 
-1. Clone the repository:
+## Machine Learning Model
 
-   ```bash
-   git clone YOUR_GITHUB_REPOSITORY_URL
-   ```
+A tuned Random Forest classification model is used to predict customer churn.
 
-2. Navigate to the project directory:
+The preprocessing steps are integrated into a Scikit-learn Pipeline, which includes feature scaling and categorical encoding.
 
-   ```bash
-   cd Customer-Churn-Prediction
-   ```
+### Model Performance
 
-3. Create a virtual environment:
+The tuned Random Forest model achieved the following results on the project's validation split:
 
-   ```bash
-   python -m venv churn_env
-   ```
+| Metric | Score |
+|---|---:|
+| Accuracy | 75.09% |
+| Churn Precision | 52% |
+| Churn Recall | 79% |
+| Churn F1-score | 63% |
 
-4. Activate the environment on Windows:
+The model emphasizes identifying customers who are likely to churn, making recall an important evaluation metric.
 
-   ```bash
-   churn_env\Scripts\activate
-   ```
+## Application Screenshots
 
-5. Install dependencies:
+### Business Overview
+![Business Overview](screenshots/business-overview.png)
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+### Customer Churn Analysis
+![Customer Churn Analysis](screenshots/customer-churn-analysis-1.png)
 
-6. Run the application:
+### Churn Analysis
+![Churn Analysis](screenshots/customer-churn-analysis-2.png)
 
-   ```bash
-   python -m streamlit run app.py
-   ```
+### Customer Tenure Analysis
+![Customer Tenure Analysis](screenshots/customer-tenure-analysis.png)
 
+### Feature Importance
+![Feature Importance](screenshots/feature-importance.png)
+
+### Prediction Input Form
+![Prediction Input Form](screenshots/prediction-input-form.png)
+
+### Prediction Result
+![Prediction Result](screenshots/prediction-result.png)
+
+## Project Structure
 
 ```text
 Customer-Churn-Prediction/
@@ -76,7 +100,9 @@ Customer-Churn-Prediction/
 ├── app.py
 ├── eda.py
 ├── requirements.txt
+├── runtime.txt
 ├── README.md
+├── .gitignore
 │
 ├── data/
 │   ├── Telco-Customer-Churn.csv
@@ -86,42 +112,73 @@ Customer-Churn-Prediction/
 │   └── customer_churn_model.pkl
 │
 ├── notebooks/
+│   └── Customer_Churn_Analysis
 │
 ├── reports/
 │   └── eda/
 │
-└── app_backup.py
+└── screenshots/
+    ├── business-overview.png
+    ├── customer-churn-analysis-1.png
+    ├── customer-churn-analysis-2.png
+    ├── customer-tenure-analysis.png
+    ├── feature-importance.png
+    ├── prediction-input-form.png
+    └── prediction-result.png
 ```
 
+## Installation and Setup
 
-The tuned Random Forest model achieved approximately:
+### 1. Clone the repository
 
-- Accuracy: 75.09%
-- Churn Precision: 52%
-- Churn Recall: 79%
-- Churn F1-score: 63%
+```bash
+git clone https://github.com/suprajagubba/Customer-Churn-Prediction.git
+```
 
-These results are based on the project's validation split.
+### 2. Navigate to the project directory
 
+```bash
+cd Customer-Churn-Prediction
+```
 
-- Deploy the application to Streamlit Community Cloud.
-- Add customer-level historical data.
-- Improve model performance through experimentation.
+### 3. Create a virtual environment
+
+```bash
+python -m venv churn_env
+```
+
+### 4. Activate the virtual environment
+
+For Windows PowerShell:
+
+```powershell
+.\churn_env\Scripts\Activate.ps1
+```
+
+### 5. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 6. Run the application
+
+```bash
+python -m streamlit run app.py
+```
+
+The application will open in your browser at:
+
+`http://localhost:8501`
+
+## Future Enhancements
+
+- Experiment with additional Machine Learning algorithms.
+- Improve prediction performance through feature engineering and model tuning.
+- Integrate historical customer data.
 - Add model monitoring and explainability.
+- Enhance customer retention recommendations.
+
+## Author
 
 Developed as a Machine Learning and Data Science project.
-
-![Business Overview](../screenshots/business-overview.png)
-
-![Customer Churn Analysis](../screenshots/customer-churn-analysis-1.png)
-
-![Churn Analysis](../screenshots/customer-churn-analysis-2.png)
-
-
-![Customer Tenure Analysis](../screenshots/customer-tenure-analysis.png)
-
-![Feature Importance](../screenshots/feature-importance.png)
-
-![Prediction Input Form](../screenshots/prediction-input-form.png)
-
-![Prediction Result](../screenshots/prediction-result.png)
