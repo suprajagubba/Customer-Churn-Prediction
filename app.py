@@ -77,12 +77,6 @@ with col1:
         "Phone Service", ["Yes", "No"]
     )
 
-    # Dependent Multiple Lines options
-    if phone == "No":
-        multiple_options = ["No phone service"]
-    else:
-        multiple_options = ["Yes", "No"]
-
     multiple = st.selectbox(
     "Multiple Lines",
     ["Yes", "No", "No phone service"]
