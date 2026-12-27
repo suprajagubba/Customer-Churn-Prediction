@@ -1,0 +1,7 @@
+CUSTOMER CHURN PREDICTION PROJECT
+
+Live Application:
+https://customer-churn-prediction-vvryntzvpjzbmwqqmdspac.streamlit.app/
+
+GitHub Repository:
+https://github.com/suprajagubba/Customer-Churn-Prediction
