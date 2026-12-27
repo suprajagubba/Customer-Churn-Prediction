@@ -42,6 +42,7 @@ st.write(
 
 st.divider()
 
+
 # ==========================================
 # CUSTOMER INFORMATION
 # ==========================================
@@ -76,10 +77,17 @@ with col1:
         "Phone Service", ["Yes", "No"]
     )
 
+    # Dependent Multiple Lines options
+    if phone == "No":
+        multiple_options = ["No phone service"]
+    else:
+        multiple_options = ["Yes", "No"]
+
     multiple = st.selectbox(
-        "Multiple Lines",
-        ["Yes", "No", "No phone service"]
+    "Multiple Lines",
+    ["Yes", "No", "No phone service"]
     )
+    
 
 with col2:
 
@@ -88,35 +96,38 @@ with col2:
         ["DSL", "Fiber optic", "No"]
     )
 
+    internet_options = ["Yes", "No", "No internet service"]
+
     security = st.selectbox(
         "Online Security",
-        ["Yes", "No", "No internet service"]
+        internet_options
     )
 
     backup = st.selectbox(
         "Online Backup",
-        ["Yes", "No", "No internet service"]
+        internet_options
     )
 
     protection = st.selectbox(
         "Device Protection",
-        ["Yes", "No", "No internet service"]
+        internet_options
     )
 
     tech = st.selectbox(
         "Tech Support",
-        ["Yes", "No", "No internet service"]
+        internet_options
     )
 
     tv = st.selectbox(
         "Streaming TV",
-        ["Yes", "No", "No internet service"]
+        internet_options
     )
 
     movies = st.selectbox(
         "Streaming Movies",
-        ["Yes", "No", "No internet service"]
+        internet_options
     )
+
 
 with col3:
 
@@ -144,19 +155,36 @@ with col3:
         "Monthly Charges",
         min_value=0.0,
         max_value=200.0,
-        value=70.0
+        value=70.0,
+        step=1.0
     )
 
+    total = st.number_input(
+        "Total Charges",
+        min_value=0.0,
+        max_value=10000.0,
+        value=840.0,
+        step=10.0,
+        format="%.2f",
+        help="Enter the customer's actual accumulated charges."
+    )
+
+st.divider()
+
+
 # ==========================================
-# TOTAL CHARGES CALCULATION
+# TOTAL CHARGES INPUT
 # ==========================================
 
-total = monthly * tenure
-
-st.info(
-    f"Calculated Total Charges: ${total:.2f}"
+total = st.number_input(
+    "Total Charges",
+    min_value=0.0,
+    max_value=10000.0,
+    value=840.0,
+    step=10.0,
+    format="%.2f",
+    help="Enter the customer's actual accumulated charges."
 )
-
 st.divider()
 
 # ==========================================
@@ -169,164 +197,195 @@ if st.button(
     width="stretch"
 ):
 
-    customer = pd.DataFrame([{
-
-        "gender": gender,
-        "SeniorCitizen": senior,
-        "Partner": partner,
-        "Dependents": dependents,
-        "tenure": tenure,
-        "PhoneService": phone,
-        "MultipleLines": multiple,
-        "InternetService": internet,
-        "OnlineSecurity": security,
-        "OnlineBackup": backup,
-        "DeviceProtection": protection,
-        "TechSupport": tech,
-        "StreamingTV": tv,
-        "StreamingMovies": movies,
-        "Contract": contract,
-        "PaperlessBilling": paperless,
-        "PaymentMethod": payment,
-        "MonthlyCharges": monthly,
-        "TotalCharges": total
-
-    }])
-
-    # Generate prediction
-
-    prediction = model.predict(customer)[0]
-
-    probability = model.predict_proba(customer)[0]
-
-    churn_index = list(model.classes_).index("Yes")
-
-    churn_probability = probability[churn_index] * 100
-
+  
     # ======================================
-    # PREDICTION RESULT
+    # CUSTOMER INPUT VALIDATION
     # ======================================
 
-    st.divider()
+    errors = []
 
-    st.header("📋 Prediction Result")
+    internet_fields = {
+        "Online Security": security,
+        "Online Backup": backup,
+        "Device Protection": protection,
+        "Tech Support": tech,
+        "Streaming TV": tv,
+        "Streaming Movies": movies
+    }
 
-    if prediction == "Yes":
+    if internet == "No":
+        for field, value in internet_fields.items():
+            if value != "No internet service":
+                errors.append(
+                    f"{field} must be 'No internet service' "
+                    "when Internet Service is No."
+                )
+    else:
+        for field, value in internet_fields.items():
+            if value == "No internet service":
+                errors.append(
+                    f"{field} cannot be 'No internet service' "
+                    "when Internet Service is available."
+                )
 
-        st.error(
-            "⚠️ This customer is predicted to churn."
+    if phone == "No" and multiple != "No phone service":
+        errors.append(
+            "Multiple Lines must be 'No phone service' "
+            "when Phone Service is No."
         )
+
+    if phone == "Yes" and multiple == "No phone service":
+        errors.append(
+            "Multiple Lines cannot be 'No phone service' "
+            "when Phone Service is Yes."
+        )
+
+    if errors:
+        st.error("Please correct the following customer details:")
+
+        for error in errors:
+            st.warning(error)
 
     else:
 
-        st.success(
-            "✅ This customer is predicted to stay."
+        customer = pd.DataFrame([{
+
+            "gender": gender,
+            "SeniorCitizen": senior,
+            "Partner": partner,
+            "Dependents": dependents,
+            "tenure": tenure,
+            "PhoneService": phone,
+            "MultipleLines": multiple,
+            "InternetService": internet,
+            "OnlineSecurity": security,
+            "OnlineBackup": backup,
+            "DeviceProtection": protection,
+            "TechSupport": tech,
+            "StreamingTV": tv,
+            "StreamingMovies": movies,
+            "Contract": contract,
+            "PaperlessBilling": paperless,
+            "PaymentMethod": payment,
+            "MonthlyCharges": monthly,
+            "TotalCharges": total
+
+        }])
+
+        # Generate prediction
+
+        prediction = model.predict(customer)[0]
+
+        probability = model.predict_proba(customer)[0]
+
+        churn_index = list(model.classes_).index("Yes")
+
+        churn_probability = probability[churn_index] * 100
+
+        # ======================================
+        # CHURN PROBABILITY
+        # ======================================
+
+        retention_probability = 100 - churn_probability
+
+        st.subheader("Customer Probability Analysis")
+
+        prob_col1, prob_col2 = st.columns(2)
+
+        with prob_col1:
+            st.metric(
+                "Churn Probability",
+                f"{churn_probability:.2f}%"
+            )
+
+        with prob_col2:
+            st.metric(
+                "Retention Probability",
+                f"{retention_probability:.2f}%"
+            )
+
+        st.progress(float(churn_probability / 100))
+
+        # ======================================
+        # CUSTOMER RISK ASSESSMENT
+        # ======================================
+
+        st.subheader("🚦 Customer Risk Assessment")
+
+        if churn_probability < 30:
+
+            risk_level = "Low Risk"
+
+            risk_message = (
+                "Customer is likely to stay."
+            )
+
+        elif churn_probability < 60:
+
+            risk_level = "Medium Risk"
+
+            risk_message = (
+                "Customer may need attention."
+            )
+
+        else:
+
+            risk_level = "High Risk"
+
+            risk_message = (
+                "Customer has a high chance of leaving."
+            )
+
+        st.write("Risk Level:", risk_level)
+
+        st.info(risk_message)
+
+        # ======================================
+        # RETENTION RECOMMENDATION
+        # ======================================
+
+        st.subheader("💡 Recommended Action")
+
+        if churn_probability >= 60:
+
+            st.warning(
+                "Offer personalized discounts, improve "
+                "customer support, and consider a "
+                "long-term contract."
+            )
+
+        elif churn_probability >= 30:
+
+            st.info(
+                "Monitor customer satisfaction and provide "
+                "suitable offers to improve retention."
+            )
+
+        else:
+            st.success(
+                "Maintain good customer service and continue "
+                "providing a positive customer experience."
+            )
+            
+        # DOWNLOAD CUSTOMER PREDICTION REPORT
+        st.divider()
+        st.subheader("📥 Download Prediction Report")
+
+        report = customer.copy()
+        report["Predicted Churn"] = prediction
+        report["Churn Probability (%)"] = round(churn_probability, 2)
+        report["Retention Probability (%)"] = round(retention_probability, 2)
+        report["Risk Level"] = risk_level
+
+        csv_report = report.to_csv(index=False).encode("utf-8")
+
+        st.download_button(
+            label="📥 Download CSV Report",
+            data=csv_report,
+            file_name="customer_churn_prediction_report.csv",
+            mime="text/csv",
+            use_container_width=True
         )
-
-    # ======================================
-    # CHURN PROBABILITY
-    # ======================================
-
-    retention_probability = 100 - churn_probability
-
-    st.subheader("Customer Probability Analysis")
-
-    prob_col1, prob_col2 = st.columns(2)
-
-    with prob_col1:
-        st.metric(
-            "Churn Probability",
-            f"{churn_probability:.2f}%"
-        )
-
-    with prob_col2:
-        st.metric(
-            "Retention Probability",
-            f"{retention_probability:.2f}%"
-        )
-
-    st.progress(float(churn_probability / 100))
-
-    # ======================================
-    # CUSTOMER RISK ASSESSMENT
-    # ======================================
-
-    st.subheader("🚦 Customer Risk Assessment")
-
-    if churn_probability < 30:
-
-        risk_level = "Low Risk"
-
-        risk_message = (
-            "Customer is likely to stay."
-        )
-
-    elif churn_probability < 60:
-
-        risk_level = "Medium Risk"
-
-        risk_message = (
-            "Customer may need attention."
-        )
-
-    else:
-
-        risk_level = "High Risk"
-
-        risk_message = (
-            "Customer has a high chance of leaving."
-        )
-
-    st.write("Risk Level:", risk_level)
-
-    st.info(risk_message)
-
-    # ======================================
-    # RETENTION RECOMMENDATION
-    # ======================================
-
-    st.subheader("💡 Recommended Action")
-
-    if churn_probability >= 60:
-
-        st.warning(
-            "Offer personalized discounts, improve "
-            "customer support, and consider a "
-            "long-term contract."
-        )
-
-    elif churn_probability >= 30:
-
-        st.info(
-            "Monitor customer satisfaction and provide "
-            "suitable offers to improve retention."
-        )
-
-    else:
-        st.success(
-            "Maintain good customer service and continue "
-            "providing a positive customer experience."
-        )
-        
-    # DOWNLOAD CUSTOMER PREDICTION REPORT
-    st.divider()
-    st.subheader("📥 Download Prediction Report")
-
-    report = customer.copy()
-    report["Predicted Churn"] = prediction
-    report["Churn Probability (%)"] = round(churn_probability, 2)
-    report["Retention Probability (%)"] = round(retention_probability, 2)
-    report["Risk Level"] = risk_level
-
-    csv_report = report.to_csv(index=False).encode("utf-8")
-
-    st.download_button(
-        label="📥 Download CSV Report",
-        data=csv_report,
-        file_name="customer_churn_prediction_report.csv",
-        mime="text/csv",
-        use_container_width=True
-    )
 
 
 
