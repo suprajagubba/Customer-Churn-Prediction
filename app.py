@@ -172,9 +172,7 @@ with col3:
 st.divider()
 
 
-# ==========================================
 # TOTAL CHARGES INPUT
-# ==========================================
 
 total = st.number_input(
     "Total Charges",
