@@ -171,20 +171,6 @@ with col3:
 
 st.divider()
 
-
-# TOTAL CHARGES INPUT
-
-total = st.number_input(
-    "Total Charges",
-    min_value=0.0,
-    max_value=10000.0,
-    value=840.0,
-    step=10.0,
-    format="%.2f",
-    help="Enter the customer's actual accumulated charges."
-)
-st.divider()
-
 # ==========================================
 # CUSTOMER CHURN PREDICTION
 # ==========================================
